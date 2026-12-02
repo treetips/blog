@@ -20,21 +20,21 @@
     "x-card": "bun scripts/generate-x-card-images.ts"
   },
   "dependencies": {
-    "astro": "7.4.0",
-    "sharp": "^0.35.4"
+    "astro": "7.4.13",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.10",
-    "@astrojs/markdown-satteri": "^0.4.3",
-    "@tailwindcss/vite": "^4.3.3",
-    "cf": "^1.0.0-beta.12",
-    "tailwindcss": "^4.3.3",
+    "@astrojs/check": "0.9.12",
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "@tailwindcss/vite": "^4.3.5",
+    "cf": "^1.0.0-rc.6",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vite-plus": "1.1.0",
-    "wrangler": "^4.147.0"
+    "vite-plus": "1.8.0",
+    "wrangler": "^4.169.0"
   },
   "engines": {
     "node": ">=24.0.0"
   },
-  "packageManager": "bun@1.4.0"
+  "packageManager": "bun@1.4.5"
 }
