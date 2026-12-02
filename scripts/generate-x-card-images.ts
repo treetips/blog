@@ -104,6 +104,17 @@ const runGit = async (args: string[]): Promise<string[]> => {
 
 const isZeroSha = (value: string | undefined): boolean => Boolean(value) && /^0+$/.test(value);
 
+const readFileAtRef = async (ref: string, filePath: string): Promise<string | null> => {
+  try {
+    const { stdout } = await execFileAsync("git", ["show", `${ref}:${filePath}`], {
+      cwd: path.resolve("."),
+    });
+    return stdout;
+  } catch {
+    return null;
+  }
+};
+
 const getDiffMarkdownPaths = async (baseRef: string, headRef: string): Promise<string[]> => {
   if (isZeroSha(baseRef)) {
     return runGit(["show", "--pretty=", "--name-only", headRef, "--", "src/content/blog"]);
@@ -209,25 +220,54 @@ const formatTimestamp = (date: Date): string => {
 
 const toPosixPath = (value: string): string => value.split(path.sep).join("/");
 
+const hasUnchangedCard = async (
+  target: GenerationTarget,
+  baseRef: string | undefined,
+): Promise<boolean> => {
+  if (!target.cardImage) {
+    return false;
+  }
+  if (!baseRef || isZeroSha(baseRef)) {
+    return true;
+  }
+
+  const previous = await readFileAtRef(baseRef, target.relativePath);
+  if (previous === null) {
+    return false;
+  }
+
+  return parseFrontmatter(previous, target.relativePath).title === target.title;
+};
+
 const buildGenerationTargets = async (): Promise<GenerationTarget[]> => {
   const changedArticles = await getChangedMarkdownPaths();
+  const baseRef = process.env.X_CARD_BASE_REF?.trim();
+  const targets: GenerationTarget[] = [];
 
-  return Promise.all(
-    changedArticles.map(async ({ absolutePath, relativePath }) => {
-      const content = await readFile(absolutePath, "utf8");
-      const parsed = parseFrontmatter(content, relativePath);
-      const relativeDir = path.relative(CONTENT_ROOT, path.dirname(absolutePath));
-      const normalizedDir = relativeDir === "" ? "" : toPosixPath(relativeDir);
+  for (const { absolutePath, relativePath } of changedArticles) {
+    const content = await readFile(absolutePath, "utf8");
+    const parsed = parseFrontmatter(content, relativePath);
+    const relativeDir = path.relative(CONTENT_ROOT, path.dirname(absolutePath));
+    const normalizedDir = relativeDir === "" ? "" : toPosixPath(relativeDir);
+    const target: GenerationTarget = {
+      absolutePath,
+      relativePath,
+      ...parsed,
+      publicDirAbsolutePath: normalizedDir ? path.join(PUBLIC_ROOT, normalizedDir) : PUBLIC_ROOT,
+      publicDirUrlPath: normalizedDir ? `/${normalizedDir}` : "",
+    };
 
-      return {
-        absolutePath,
-        relativePath,
-        ...parsed,
-        publicDirAbsolutePath: normalizedDir ? path.join(PUBLIC_ROOT, normalizedDir) : PUBLIC_ROOT,
-        publicDirUrlPath: normalizedDir ? `/${normalizedDir}` : "",
-      };
-    }),
-  );
+    // タイトルが変わらない既存カードは再生成しない。
+    // Why not: 書き戻し PR のマージで frontmatter が変わると再生成が繰り返され、PR が延々と作られ続けるため。
+    if (await hasUnchangedCard(target, baseRef)) {
+      console.log(`Skip unchanged card: ${relativePath}`);
+      continue;
+    }
+
+    targets.push(target);
+  }
+
+  return targets;
 };
 
 const updateFrontmatter = (lines: string[], cardImageUrl: string): string[] => {
