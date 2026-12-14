@@ -57,15 +57,23 @@ jobs:
 
       - name: Xカードの変更をPRで書き戻す
         env:
-          GH_TOKEN: ${{ github.token }}
+          WRITEBACK_TOKEN: ${{ secrets.X_CARD_WRITEBACK_TOKEN }}
         run: |
           if git diff --quiet --exit-code -- src/content/blog public; then
             echo "X カードの変更はありません。"
             exit 0
           fi
+          # PAT (X_CARD_WRITEBACK_TOKEN) で PR を作成する。
+          # Why not: GITHUB_TOKEN 作成の PR は pull_request が発火せず、workflow_dispatch の
+          # チェックも PR に紐付かないため必須チェック ci を満たせず auto-merge が発火しないため (ADR 0013)。
+          if [ -z "$WRITEBACK_TOKEN" ]; then
+            echo "::warning title=Xカード書き戻しをスキップ::X_CARD_WRITEBACK_TOKEN が未設定です。生成物はデプロイされますがリポジトリへは書き戻されません。"
+            exit 0
+          fi
+          export GH_TOKEN="$WRITEBACK_TOKEN"
           # main は必須チェック ci を要求するため、直接 push ではなく PR 経由で反映する。
           # Why not: 直接 push すると GH006 で拒否され、デプロイまで到達しないため。
-          BRANCH="x-card/${{ github.run_id }}"
+          BRANCH="x-card/${{ github.run_id }}-${{ github.run_attempt }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
@@ -76,11 +84,14 @@ jobs:
             --base main \
             --head "$BRANCH" \
             --title "feat: Xカードを設定" \
-            --body "X カード画像の生成結果を反映する自動 PR です。必須チェック通過後に auto-merge されます。")
-          # GITHUB_TOKEN で作成した PR は pull_request が発火しないため、CI を明示的に起動する。
-          # Why not: 起動しないと必須チェック ci が永遠に付かず auto-merge が待機し続けるため。
-          gh workflow run ci.yml --ref "$BRANCH"
-          gh pr merge "$PR_URL" --auto --squash
+            --body "X カード画像の生成結果を反映する自動 PR です。必須チェック通過後に auto-merge されます。") || {
+            echo "::warning title=Xカード書き戻しPR作成に失敗::PR を作成できなかったため書き戻しをスキップし、デプロイを継続します。"
+            exit 0
+          }
+          gh pr merge "$PR_URL" --auto --squash || {
+            echo "::warning title=Xカード書き戻しPRのauto-merge設定に失敗::auto-merge を設定できませんでした。PR は手動でマージしてください。"
+            exit 0
+          }
 
       - name: デプロイ
         run: ./deploy.sh
