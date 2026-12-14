@@ -14,6 +14,7 @@
 | 0010 | 記事ページ右余白の固定目次 (TOC) を追加                       | Accepted           | 記事ページ表示              |
 | 0011 | 依存の最新化と TypeScript 6 の維持                            | Accepted           | 依存・ツールチェーン        |
 | 0012 | Xカードの書き戻しをPR経由に変更                               | Accepted           | CI・デプロイ                |
+| 0013 | Xカード書き戻しPRをPATで自動化                                | Accepted           | CI・デプロイ                |
 
 - ステータス凡例
   - 提案済み (Proposed)
