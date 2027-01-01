@@ -10,6 +10,8 @@ export default defineConfig({
     name: "bunkei-programmer-net",
     compatibilityDate: "2026-03-22",
     entrypoint: "./src/worker.ts",
+    workersDev: false,
+    previewUrls: false,
     observability: {
       enabled: true,
     },
