@@ -64,5 +64,6 @@ bunx cf auth login
 - `/entry/entry/*` のパス補正は `public/_redirects` で処理しています。
 - `deploy.sh` は `bun run build`（Astro）→ `cf build`
   （Build Output 生成）→ `cf deploy --prebuilt` の順で実行します。
-  Wrangler の設定ファイルとパッケージは使っていません
-  （設定は `cloudflare.config.ts` に一本化。背景は ADR 0014 を参照）。
+  Build Output は `@cloudflare/vite-plugin` が Astro の
+  `vite.plugins` 経由で出力します。Wrangler の設定ファイルと
+  パッケージは使っていません（背景は ADR 0015 を参照）。

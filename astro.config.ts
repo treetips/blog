@@ -1,3 +1,4 @@
+import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwind from "@tailwindcss/vite";
 import { defineConfig, sharpImageService } from "astro/config";
 import { satteri } from "@astrojs/markdown-satteri";
@@ -31,6 +32,7 @@ export default defineConfig({
   },
   vite: {
     plugins: [
+      cloudflare(),
       tailwind(),
       {
         name: "suppress-tailwind-css-warnings",
