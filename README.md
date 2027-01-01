@@ -71,8 +71,8 @@ bun run build
 bun run deploy
 ```
 
-`deploy.sh` はビルド後に Cloudflare Workers へデプロイします。  
-実行ログは `.wrangler-logs/` に保存され、最新 10 件だけ残るようにしています。
+`deploy.sh` はビルド後に `cf build` で Build Output を生成して
+Cloudflare Workers へデプロイします（Wrangler は使用しません）。
 
 ### GitHub Actions での自動デプロイ
 

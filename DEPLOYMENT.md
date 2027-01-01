@@ -36,7 +36,7 @@ Worker は次の zone route に割り当てています。
 Cloudflare へのログインが必要な場合は次を実行します。
 
 ```sh
-WRANGLER_LOG_PATH=.wrangler-logs bunx wrangler login
+bunx cf auth login
 ```
 
 ## GitHub Actions での自動デプロイ
@@ -62,4 +62,7 @@ WRANGLER_LOG_PATH=.wrangler-logs bunx wrangler login
 
 - `treeapps.hatenablog.com` はこのリポジトリの管理外なので、Cloudflare Workers だけではリダイレクトできません。
 - `/entry/entry/*` のパス補正は `public/_redirects` で処理しています。
-- `deploy.sh` は Wrangler のログをこのワークスペース内の `.wrangler-logs/` に保存し、`~/Library/Preferences/` に書き込まないようにしています。
+- `deploy.sh` は `bun run build`（Astro）→ `cf build`
+  （Build Output 生成）→ `cf deploy --prebuilt` の順で実行します。
+  Wrangler の設定ファイルとパッケージは使っていません
+  （設定は `cloudflare.config.ts` に一本化。背景は ADR 0014 を参照）。
