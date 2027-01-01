@@ -10,8 +10,8 @@
     "lint": "vp check",
     "format": "vp check --fix",
     "test": "bun test",
-    "deploy": "bun run build && bunx wrangler build --x-new-config --x-cf-build-output && bunx cf deploy --prebuilt --dry-run && bunx cf deploy --prebuilt",
-    "deploy:dry-run": "bun run build && bunx wrangler build --x-new-config --x-cf-build-output && bunx cf deploy --prebuilt --dry-run",
+    "deploy": "bun run build && bunx cf build && bunx cf deploy --prebuilt --dry-run && bunx cf deploy --prebuilt",
+    "deploy:dry-run": "bun run build && bunx cf build && bunx cf deploy --prebuilt --dry-run",
     "dev": "bun run redirects:generate && astro dev",
     "preview": "astro preview",
     "redirects:generate": "bun scripts/generate-hatena-pagination-redirects.ts",
@@ -30,8 +30,7 @@
     "cf": "^1.0.0-rc.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vite-plus": "1.8.0",
-    "wrangler": "^4.169.0"
+    "vite-plus": "1.8.0"
   },
   "engines": {
     "node": ">=24.0.0"

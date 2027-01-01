@@ -13,7 +13,7 @@ echo "Astro でサイトをビルドします。"
 ASTRO_TELEMETRY_DISABLED=1 bun run build
 
 echo "Build Output (BOS) を生成します。"
-bunx wrangler build --x-new-config --x-cf-build-output
+bunx cf build
 
 echo "Build Output を検証します。"
 bunx cf deploy --prebuilt --dry-run
