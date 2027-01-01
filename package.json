@@ -26,8 +26,9 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@astrojs/markdown-satteri": "^0.4.10",
+    "@cloudflare/vite-plugin": "^2",
     "@tailwindcss/vite": "^4.3.5",
-    "cf": "^1.0.0-rc.6",
+    "cf": "^1.4.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite-plus": "1.8.0"

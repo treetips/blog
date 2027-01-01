@@ -1,7 +1,7 @@
 # ADR 0014 — Wrangler 依存を除去し `cf build` に移行する
 
 - 日付: 2027-01-01
-- 状態: Accepted
+- 状態: Superseded by 0015
 - 参照: ADR 0001、公式ドキュメント https://developers.cloudflare.com/cf/wrangler/migrate/
 
 ## 背景

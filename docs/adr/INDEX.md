@@ -15,7 +15,8 @@
 | 0011 | 依存の最新化と TypeScript 6 の維持                            | Accepted           | 依存・ツールチェーン        |
 | 0012 | Xカードの書き戻しをPR経由に変更                               | Accepted           | CI・デプロイ                |
 | 0013 | Xカード書き戻しPRをPATで自動化                                | Accepted           | CI・デプロイ                |
-| 0014 | Wrangler 依存を除去し `cf build` に移行                       | Accepted           | デプロイ全体                |
+| 0014 | Wrangler 依存を除去し `cf build` に移行                       | Superseded by 0015 | デプロイ全体                |
+| 0015 | `cf build` での BOS 生成を Vite プラグイン経由にする          | Accepted           | デプロイ全体                |
 
 - ステータス凡例
   - 提案済み (Proposed)
